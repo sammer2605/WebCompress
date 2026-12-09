@@ -1,0 +1,34 @@
+{
+  "hero": {
+    "name": "Web Hero / Editorial",
+    "max_bytes": 950000,
+    "max_dimension": 2560,
+    "min_quality": 60,
+    "max_quality": 95,
+    "sharp_edges": false
+  },
+  "card": {
+    "name": "Card / Gallery Asset",
+    "max_bytes": 400000,
+    "max_dimension": 1400,
+    "min_quality": 60,
+    "max_quality": 95,
+    "sharp_edges": false
+  },
+  "portrait": {
+    "name": "Portrait / Square",
+    "max_bytes": 400000,
+    "max_dimension": 1400,
+    "min_quality": 60,
+    "max_quality": 95,
+    "sharp_edges": false
+  },
+  "ui": {
+    "name": "UI / Typography / Logo",
+    "max_bytes": 500000,
+    "max_dimension": null,
+    "min_quality": 70,
+    "max_quality": 98,
+    "sharp_edges": true
+  }
+}

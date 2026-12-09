@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebP + JPEG Optimizer Studio</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #181b22;
+      --border: #2a2f3a;
+      --text: #e6e8ec;
+      --muted: #9aa1b0;
+      --accent: #3b82f6;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; height: 100vh; }
+    aside { width: 320px; background: var(--panel); border-right: 1px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+    main { flex: 1; display: flex; flex-direction: column; padding: 20px; gap: 16px; overflow: hidden; }
+    h1 { font-size: 1.1rem; margin: 0; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+    select, input[type="number"] { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 8px; border-radius: 6px; }
+    .checkbox-row { flex-direction: row; align-items: center; gap: 8px; color: var(--text); cursor: pointer; }
+    .dropzone { border: 2px dashed var(--border); border-radius: 10px; padding: 24px; text-align: center; cursor: pointer; transition: border-color 0.2s; }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--accent); }
+    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .card-title { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .card-val { font-size: 1.15rem; font-weight: 600; margin-top: 4px; }
+    .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; background: rgba(16,185,129,0.15); color: var(--green); }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; background: var(--panel); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); }
+    .btn { background: var(--accent); color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; text-decoration: none; font-size: 0.85rem; }
+    .btn-secondary { background: #262b36; }
+    .loupe-wrap { flex: 1; position: relative; background: #090a0d; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    canvas { cursor: grab; max-width: 100%; max-height: 100%; }
+    canvas:active { cursor: grabbing; }
+    .warning { background: rgba(245, 158, 11, 0.15); color: #fbbf24; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; display: none; }
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>Optimizer Studio</h1>
+    <div id="dropzone" class="dropzone">
+      <strong>Drop Image Here</strong><br />
+      <span style="font-size:0.8rem; color:var(--muted);">JPEG, PNG, TIFF, or WebP</span>
+      <input type="file" id="fileInput" accept="image/*" hidden />
+    </div>
+
+    <label>
+      Preset Profile
+      <select id="presetSelect"></select>
+    </label>
+
+    <label>
+      Max Target Size (KB)
+      <input type="number" id="maxKbInput" value="950" min="50" max="5000" />
+    </label>
+
+    <label>
+      Max Width / Height (px, 0 = native)
+      <input type="number" id="maxDimInput" value="2560" min="0" max="10000" />
+    </label>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="sharpEdgesInput" />
+      <span>4:4:4 Sharp Edges (UI / Text)</span>
+    </label>
+
+    <button id="recompressBtn" class="btn" disabled>Re-run Compression</button>
+    <div id="iccInfo" style="font-size:0.8rem; color:var(--muted);">ICC Profile: —</div>
+  </aside>
+
+  <main>
+    <div id="warningBanner" class="warning"></div>
+
+    <div class="stats-bar">
+      <div class="card">
+        <div class="card-title">Original</div>
+        <div class="card-val" id="origStat">—</div>
+      </div>
+      <div class="card">
+        <div class="card-title">WebP (Primary)</div>
+        <div class="card-val" id="webpStat">—</div>
+      </div>
+      <div class="card">
+        <div class="card-title">MozJPEG (Fallback)</div>
+        <div class="card-val" id="jpegStat">—</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span style="font-size:0.85rem; color:var(--muted);">Compare Original vs:</span>
+        <button id="viewWebpBtn" class="btn">WebP</button>
+        <button id="viewJpegBtn" class="btn btn-secondary">JPEG</button>
+        <button id="zoom100Btn" class="btn btn-secondary">100%</button>
+        <button id="zoom200Btn" class="btn btn-secondary">200%</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <a id="dlWebp" class="btn" download>Download .webp</a>
+        <a id="dlJpeg" class="btn btn-secondary" download>Download .jpg</a>
+      </div>
+    </div>
+
+    <div class="loupe-wrap">
+      <canvas id="loupeCanvas" width="1000" height="650"></canvas>
+    </div>
+  </main>
+
+  <script src="/web/loupe.js"></script>
+  <script src="/web/app.js"></script>
+</body>
+</html>
